@@ -1,0 +1,2 @@
+# written by run_etl.py on every run (CSV exports of the Excel sources, sections of the warehouse scripts)
+generated/

@@ -12,10 +12,11 @@ are prefixed with *Car* (CarLocationName, CarCity, CarDistrict, CarStreet, CarLo
 the location of the employee with *Employee* (EmployeeLocationName, EmployeeCity). The FlatTable is extended
 with:
 
-- **MonthStartMileage (Numeric):** Mileage of the car on the first day of the month (Mileage of the tuple of
-  the same car with Date = first day of the month).
-- **ServiceMileage (Numeric):** Mileage if ServiceStarted = 1, otherwise 0.
-- **LateRent (Numeric):** 1 if RentStarted = 1 and DelayDays > 0, otherwise 0.
+- **MonthStartMileage (Numeric):** Opening odometer of the first rental issued by the car in that month;
+  first fleet-day mileage is the fallback for months with no rental issued.
+- **ServiceMileage (Numeric):** Workshop odometer reading on the service start row, otherwise 0.
+- **LateRent (Numeric):** 1 on a rental's start row if the actual return timestamp exceeds the planned timestamp,
+  even when both returns are on the same calendar date.
 - **UnexpectedService (Numeric):** 1 if ServiceStarted = 1 and ServiceKind = unexpected, otherwise 0.
 - **new ClientSegment:** Driver segment based on AgeCategory: young driver (18-24), standard driver
   (25-34, 35-44, 45-54, 55-64), senior driver (65+), not rented.

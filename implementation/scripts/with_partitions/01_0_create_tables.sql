@@ -12,10 +12,10 @@ GO
 
 CREATE TABLE dbo.LOCATION (
     Id_Location   INT IDENTITY(1,1) NOT NULL,
-    LocationName  VARCHAR(40)       NOT NULL,
-    City          VARCHAR(20)       NOT NULL,
-    District      VARCHAR(20)       NOT NULL,
-    Street        VARCHAR(30)       NOT NULL,
+    LocationName  VARCHAR(255)      NOT NULL,
+    City          VARCHAR(255)      NOT NULL,
+    District      VARCHAR(255)      NOT NULL,
+    Street        VARCHAR(255)      NOT NULL,
     [Status]      VARCHAR(10)       NOT NULL,
     CONSTRAINT CK_LOCATION_Status CHECK ([Status] IN ('open','closed'))
 );
@@ -24,12 +24,12 @@ GO
 CREATE TABLE dbo.CAR (
     Id_Car          INT IDENTITY(1,1) NOT NULL,
     Id_Location     INT               NOT NULL,
-    LicencePlate    VARCHAR(10)       NOT NULL,
-    Brand           VARCHAR(20)       NOT NULL,
-    Model           VARCHAR(20)       NOT NULL,
-    [Type]          VARCHAR(10)       NOT NULL,
-    FuelType        VARCHAR(10)       NOT NULL,
-    Color           VARCHAR(10)       NOT NULL,
+    LicencePlate    VARCHAR(255)      NOT NULL,
+    Brand           VARCHAR(255)      NOT NULL,
+    Model           VARCHAR(255)      NOT NULL,
+    [Type]          VARCHAR(255)      NOT NULL,
+    FuelType        VARCHAR(255)      NOT NULL,
+    Color           VARCHAR(255)      NOT NULL,
     ProductionYear  SMALLINT          NOT NULL,
     PriceCategory   VARCHAR(15)       NOT NULL,
     IsCurrent       BIT               NOT NULL CONSTRAINT DF_CAR_IsCurrent DEFAULT 1,
@@ -45,9 +45,9 @@ CREATE TABLE dbo.EMPLOYEE (
     Id_Employee     INT IDENTITY(1,1) NOT NULL,
     Id_Location     INT               NULL,
     EmployeeNo      INT               NOT NULL,
-    Name            VARCHAR(20)       NOT NULL,
-    Surname         VARCHAR(30)       NOT NULL,
-    NameAndSurname  VARCHAR(50)       NOT NULL,
+    Name            VARCHAR(255)      NOT NULL,
+    Surname         VARCHAR(255)      NOT NULL,
+    NameAndSurname  VARCHAR(511)      NOT NULL,
     IsCurrent       BIT               NOT NULL CONSTRAINT DF_EMPLOYEE_IsCurrent DEFAULT 1
 );
 GO
@@ -56,9 +56,9 @@ GO
 CREATE TABLE dbo.CLIENT (
     Id_Client       INT IDENTITY(1,1) NOT NULL,
     PID             CHAR(11)          NOT NULL,
-    Name            VARCHAR(20)       NOT NULL,
-    Surname         VARCHAR(30)       NOT NULL,
-    NameAndSurname  VARCHAR(50)       NOT NULL,
+    Name            VARCHAR(50)       NOT NULL,
+    Surname         VARCHAR(50)       NOT NULL,
+    NameAndSurname  VARCHAR(101)      NOT NULL,
     Gender          VARCHAR(10)       NOT NULL,
     DateOfBirth     DATE              NULL,
     AgeCategory     VARCHAR(10)       NOT NULL,

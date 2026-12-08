@@ -222,9 +222,10 @@ covering the day" is the service of the car from Service table with start_date �
   otherwise 0.
 - **AvailableDay:** Calculated as 1 − ServiceDay.
 - **IdleDay:** Calculated as AvailableDay − RentedDay.
-- **Mileage:** Based on mileage_before and mileage_after in Rent table in RentMaster source: mileage_before
-  of the rent covering the day, otherwise mileage_after of the last finished rent of the car (for days
-  before the first rent: mileage_before of the first rent).
+- **Mileage:** Opening odometer of the rental plus the estimated distance covered before that day.
+  At service start the observation is the workshop odometer. Days without a new observation carry
+  the last known reading; the first available reading seeds earlier idle days. Daily estimates are
+  not measured telemetry.
 - **KmDriven:** Calculated for the rent covering the day as (mileage_after − mileage_before) divided by the
   number of days between date_issued and date_returned_actual in Rent table in RentMaster source.
 - **RentStarted:** 1 if date_issued of a rent of the car in Rent table in RentMaster source is the day,

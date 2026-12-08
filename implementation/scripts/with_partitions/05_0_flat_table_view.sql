@@ -4,6 +4,17 @@ GO
 
 CREATE OR ALTER VIEW dbo.FlatTable
 AS
+-- Rank once per physical plate (across SCD2 versions) and calendar month. A later
+-- rental's mileage_before applies even to earlier days; no issuance falls back to
+-- the first available car-day. The fact keys resolve ties between version rows.
+WITH MonthlyMileage AS (
+    SELECT c.LicencePlate, YEAR(f.[Date]) AS [Year], MONTH(f.[Date]) AS MonthNo,
+           f.Mileage AS MonthStartMileage,
+           ROW_NUMBER() OVER (PARTITION BY c.LicencePlate, YEAR(f.[Date]), MONTH(f.[Date])
+                              ORDER BY f.RentStarted DESC, f.[Date], f.Id_Car, f.Id_Date) AS rn
+    FROM dbo.CAR_DAY AS f
+    JOIN dbo.CAR AS c ON c.Id_Car = f.Id_Car
+)
 SELECT
     -- Fact keys (Id_Date + Id_Car identify one row, used as the Cube primary key)
     f.Id_Date,
@@ -33,7 +44,7 @@ SELECT
     -- New columns of the semantic layer
     ms.MonthStartMileage,
     CASE WHEN f.ServiceStarted = 1 THEN f.Mileage ELSE 0 END                          AS ServiceMileage,
-    CASE WHEN f.RentStarted = 1 AND f.DelayDays > 0 THEN 1 ELSE 0 END                AS LateRent,
+    CASE WHEN f.RentStarted = 1 AND j.ReturnStatus = 'late' THEN 1 ELSE 0 END         AS LateRent,
     CASE WHEN f.ServiceStarted = 1 AND j.ServiceKind = 'unexpected' THEN 1 ELSE 0 END AS UnexpectedService,
 
     -- Car
@@ -125,17 +136,8 @@ JOIN dbo.CLIENT     AS cli ON cli.Id_Client   = f.Id_Client
 JOIN dbo.[DATE]     AS d   ON d.Id_Date       = f.Id_Date
 JOIN dbo.[TIME]     AS t   ON t.Id_Time       = f.Id_IssueTime
 JOIN dbo.JUNK       AS j   ON j.Id_Junk       = f.Id_Junk
-CROSS APPLY (
-    -- Mileage of the same car (all SCD2 versions) on the first day of the month it is in the fleet
-    -- (filtered by the partitioning column f2.[Date], so only the partition of the given day is read)
-    SELECT TOP (1) f2.Mileage AS MonthStartMileage
-    FROM dbo.CAR_DAY AS f2
-    JOIN dbo.CAR     AS c2 ON c2.Id_Car  = f2.Id_Car
-    WHERE c2.LicencePlate = c.LicencePlate
-      AND f2.[Date] >= DATEFROMPARTS(YEAR(f.[Date]), MONTH(f.[Date]), 1)
-      AND f2.[Date] <= f.[Date]
-    ORDER BY f2.[Date]
-) AS ms;
+JOIN MonthlyMileage AS ms ON ms.LicencePlate = c.LicencePlate AND ms.rn = 1
+                         AND ms.[Year] = d.[Year] AND ms.MonthNo = d.MonthNo;
 GO
 
 -- ===================== Descriptions (dbo.SetDesc from 02_extended_properties.sql) =====================
@@ -165,9 +167,9 @@ EXEC dbo.SetDesc N'FlatTable', N'IssuesReported',        N'1 if mechanical issue
 EXEC dbo.SetDesc N'FlatTable', N'LikelihoodToRentAgain', N'Likelihood to rent again (1-5) for the rent issued on this day.';
 
 -- New columns
-EXEC dbo.SetDesc N'FlatTable', N'MonthStartMileage',     N'Mileage of the car on the first day of the month.';
-EXEC dbo.SetDesc N'FlatTable', N'ServiceMileage',        N'Mileage if ServiceStarted = 1, otherwise 0.';
-EXEC dbo.SetDesc N'FlatTable', N'LateRent',              N'1 if RentStarted = 1 and DelayDays > 0, otherwise 0.';
+EXEC dbo.SetDesc N'FlatTable', N'MonthStartMileage',     N'Mileage before the first rental issued for this plate in the month; if none, mileage on its first car-day that month.';
+EXEC dbo.SetDesc N'FlatTable', N'ServiceMileage',        N'Odometer reading recorded by the service on its start day, otherwise 0.';
+EXEC dbo.SetDesc N'FlatTable', N'LateRent',              N'1 on the issue day if the actual return timestamp is later than planned, otherwise 0.';
 EXEC dbo.SetDesc N'FlatTable', N'UnexpectedService',     N'1 if ServiceStarted = 1 and ServiceKind = unexpected, otherwise 0.';
 
 -- Car
@@ -223,7 +225,7 @@ EXEC dbo.SetDesc N'FlatTable', N'RentalLength',          N'1 to 3 days, 4 to 7 d
 EXEC dbo.SetDesc N'FlatTable', N'ServiceType',           N'routine, accident, malfunction, none.';
 EXEC dbo.SetDesc N'FlatTable', N'ServiceKind',           N'planned, unexpected, none.';
 EXEC dbo.SetDesc N'FlatTable', N'MileageCategory',       N'Mileage of the car on the day.';
-EXEC dbo.SetDesc N'FlatTable', N'MonthStartMileageCategory', N'Mileage of the car on the first day of the month.';
+EXEC dbo.SetDesc N'FlatTable', N'MonthStartMileageCategory', N'Mileage category of MonthStartMileage.';
 EXEC dbo.SetDesc N'FlatTable', N'CarAgeCategory',        N'Age of the car on the day.';
 EXEC dbo.SetDesc N'FlatTable', N'SatisfactionLevel',     N'satisfied (4-5), neutral (3), dissatisfied (1-2), no survey.';
 GO

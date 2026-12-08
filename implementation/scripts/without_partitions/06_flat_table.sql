@@ -32,25 +32,25 @@ CREATE TABLE dbo.FLAT_TABLE (
     ServiceMileage            INT NOT NULL,
     LateRent                  TINYINT NOT NULL,
     UnexpectedService         TINYINT NOT NULL,
-    LicencePlate              VARCHAR(10) NOT NULL,
-    Brand                     VARCHAR(20) NOT NULL,
-    Model                     VARCHAR(20) NOT NULL,
-    [Type]                    VARCHAR(10) NOT NULL,
-    FuelType                  VARCHAR(10) NOT NULL,
-    Color                     VARCHAR(10) NOT NULL,
+    LicencePlate              VARCHAR(255) NOT NULL,
+    Brand                     VARCHAR(255) NOT NULL,
+    Model                     VARCHAR(255) NOT NULL,
+    [Type]                    VARCHAR(255) NOT NULL,
+    FuelType                  VARCHAR(255) NOT NULL,
+    Color                     VARCHAR(255) NOT NULL,
     ProductionYear            SMALLINT NOT NULL,
     PriceCategory             VARCHAR(15) NOT NULL,
-    CarLocationName           VARCHAR(40) NOT NULL,
-    CarCity                   VARCHAR(20) NOT NULL,
-    CarDistrict               VARCHAR(20) NOT NULL,
-    CarStreet                 VARCHAR(30) NOT NULL,
+    CarLocationName           VARCHAR(255) NOT NULL,
+    CarCity                   VARCHAR(255) NOT NULL,
+    CarDistrict               VARCHAR(255) NOT NULL,
+    CarStreet                 VARCHAR(255) NOT NULL,
     CarLocationStatus         VARCHAR(10) NOT NULL,
     EmployeeNo                INT NOT NULL,
-    EmployeeNameAndSurname    VARCHAR(50) NOT NULL,
-    EmployeeLocationName      VARCHAR(40) NOT NULL,
-    EmployeeCity              VARCHAR(20) NOT NULL,
+    EmployeeNameAndSurname    VARCHAR(511) NOT NULL,
+    EmployeeLocationName      VARCHAR(255) NOT NULL,
+    EmployeeCity              VARCHAR(255) NOT NULL,
     PID                       CHAR(11) NOT NULL,
-    ClientNameAndSurname      VARCHAR(50) NOT NULL,
+    ClientNameAndSurname      VARCHAR(101) NOT NULL,
     Gender                    VARCHAR(10) NOT NULL,
     AgeCategory               VARCHAR(10) NOT NULL,
     ClientSegment             VARCHAR(15) NOT NULL,
@@ -103,9 +103,9 @@ EXEC dbo.SetDesc N'FLAT_TABLE', N'SurveyAnswered',        N'1 if the survey for 
 EXEC dbo.SetDesc N'FLAT_TABLE', N'CarConditionRating',    N'Rating of the car condition (1-5) for the rent issued on this day.';
 EXEC dbo.SetDesc N'FLAT_TABLE', N'IssuesReported',        N'1 if mechanical issues were reported for the rent issued on this day.';
 EXEC dbo.SetDesc N'FLAT_TABLE', N'LikelihoodToRentAgain', N'Likelihood to rent again (1-5) for the rent issued on this day.';
-EXEC dbo.SetDesc N'FLAT_TABLE', N'MonthStartMileage',     N'Mileage of the car on the first day of the month.';
-EXEC dbo.SetDesc N'FLAT_TABLE', N'ServiceMileage',        N'Mileage if ServiceStarted = 1, otherwise 0.';
-EXEC dbo.SetDesc N'FLAT_TABLE', N'LateRent',              N'1 if RentStarted = 1 and DelayDays > 0, otherwise 0.';
+EXEC dbo.SetDesc N'FLAT_TABLE', N'MonthStartMileage',     N'Mileage before the first rental issued for this plate in the month; if none, mileage on its first car-day that month.';
+EXEC dbo.SetDesc N'FLAT_TABLE', N'ServiceMileage',        N'Odometer reading recorded by the service on its start day, otherwise 0.';
+EXEC dbo.SetDesc N'FLAT_TABLE', N'LateRent',              N'1 on the issue day if the actual return timestamp is later than planned, otherwise 0.';
 EXEC dbo.SetDesc N'FLAT_TABLE', N'UnexpectedService',     N'1 if ServiceStarted = 1 and ServiceKind = unexpected, otherwise 0.';
 EXEC dbo.SetDesc N'FLAT_TABLE', N'LicencePlate',          N'Licence plate of the car (business key).';
 EXEC dbo.SetDesc N'FLAT_TABLE', N'Brand',                 N'Brand of the car.';
@@ -149,7 +149,7 @@ EXEC dbo.SetDesc N'FLAT_TABLE', N'RentalLength',          N'1 to 3 days, 4 to 7 
 EXEC dbo.SetDesc N'FLAT_TABLE', N'ServiceType',           N'routine, accident, malfunction, none.';
 EXEC dbo.SetDesc N'FLAT_TABLE', N'ServiceKind',           N'planned, unexpected, none.';
 EXEC dbo.SetDesc N'FLAT_TABLE', N'MileageCategory',       N'Mileage of the car on the day.';
-EXEC dbo.SetDesc N'FLAT_TABLE', N'MonthStartMileageCategory', N'Mileage of the car on the first day of the month.';
+EXEC dbo.SetDesc N'FLAT_TABLE', N'MonthStartMileageCategory', N'Mileage category of MonthStartMileage.';
 EXEC dbo.SetDesc N'FLAT_TABLE', N'CarAgeCategory',        N'Age of the car on the day.';
 EXEC dbo.SetDesc N'FLAT_TABLE', N'SatisfactionLevel',     N'satisfied (4-5), neutral (3), dissatisfied (1-2), no survey.';
 GO

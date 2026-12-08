@@ -9,6 +9,7 @@
 # A client is entered into the CEO Excel sheet with their first rent, so every client in the sheet has rented a car.
 # Usage: python generator.py [number_of_rents]
 
+import json
 import random
 import sys
 from collections import defaultdict
@@ -75,7 +76,12 @@ def new_phone():
 
 
 def age(birth, on):
-    return on.year - birth.year - ((on.month, on.day) < (birth.month, birth.day))
+    # Match the warehouse DATEADD(YEAR) rule: February 29 birthdays fall on February 28 in common years.
+    try:
+        anniversary = birth.replace(year=on.year)
+    except ValueError:
+        anniversary = date(on.year, 2, 28)
+    return on.year - birth.year - (on < anniversary)
 
 
 def random_person():
@@ -271,7 +277,11 @@ for t, snapshot in ((1, "T1"), (2, "T2")):
                                       for c in cars if t == 2 or c["start"] < CUTOFF))
     write_numbered(folder / "service.bulk", services_t1 if t == 1 else services_t1 + services_new)
     write_numbered(folder / "rent.bulk", rents_t1 if t == 1 else rents_t1 + rents_new)
-    write_excel(folder / "clients.xlsx", excel[t], CUTOFF - timedelta(days=1) if t == 1 else END)
+    as_of = CUTOFF - timedelta(days=1) if t == 1 else END
+    write_excel(folder / "clients.xlsx", excel[t], as_of)
+    # A quiet first or last week still belongs to the fleet; do not infer its dates from observed transactions.
+    (folder / "snapshot.json").write_text(json.dumps({"data_from": START.isoformat(), "as_of": as_of.isoformat()},
+                                                     indent=2) + "\n", encoding="utf-8")
 
 print(f"T1: {len(rents_t1)} rents, {len(services_t1)} services, {len(excel[1])} clients")
 print(f"T2: {len(rents_t1) + len(rents_new)} rents, {len(services_t1) + len(services_new)} services, "

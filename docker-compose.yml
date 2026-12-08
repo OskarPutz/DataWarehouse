@@ -4,6 +4,8 @@ services:
       context: .
       dockerfile: db/Dockerfile
     container_name: rentmaster
+    environment:
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set the SQL Server password in the environment or .env}
     ports:
       - "1433:1433"
     volumes:
@@ -12,6 +14,9 @@ services:
       # data warehouse: sample data for BULK INSERT and the SQL scripts (implementation folder)
       - ./implementation/bulk:/dw_data/bulk
       - ./implementation/scripts:/dw_data/scripts
+      # ETL: the RentMaster schema and the ETL scripts, read by sqlcmd inside the container (implementation/etl/run_etl.py)
+      - ./schemas:/dw_data/schemas:ro
+      - ./implementation/etl:/dw_data/etl:ro
 
   cube:
     image: cubejs/cube:latest
@@ -26,10 +31,9 @@ services:
       - CUBEJS_DB_PORT=1433
       - CUBEJS_DB_NAME=SigmaPolDW
       - CUBEJS_DB_USER=sa
-      # must be the same as MSSQL_SA_PASSWORD in db/Dockerfile
-      - CUBEJS_DB_PASS=RentMaster_Dev1!
+      - CUBEJS_DB_PASS=${MSSQL_SA_PASSWORD:?Set the SQL Server password}
       - CUBEJS_DB_SSL=false
-      - CUBEJS_API_SECRET=sigmapol_secret
+      - CUBEJS_API_SECRET=${CUBEJS_API_SECRET:-}
       - CUBEJS_SCHEMA_PATH=model
     volumes:
       - ./implementation/cube/schema:/cube/conf/model
